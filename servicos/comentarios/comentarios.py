@@ -96,7 +96,14 @@ LIMIT %s
 @servico.post("/<int:perfume_id>")
 def adicionar_comentario(perfume_id):
     """Corpo (JSON): {"nome": "...", "email": "...", "texto": "..."}"""
-    corpo = request.get_json(silent=True) or {}
+    # silent=True devolve None quando o corpo não é JSON válido (ou falta o Content-Type);
+    # o isinstance também recusa JSON que não é objeto, como uma lista ou um texto solto
+    corpo = request.get_json(silent=True)
+    if not isinstance(corpo, dict):
+        return jsonify(
+            erro="o corpo da requisição deve ser um JSON válido, enviado com Content-Type: application/json"
+        ), 400
+
     nome = str(corpo.get("nome", "")).strip()
     email = str(corpo.get("email", "")).strip()
     texto = str(corpo.get("texto", "")).strip()

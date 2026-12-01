@@ -38,7 +38,7 @@ class ServicoPerfumes {
   }) async {
     final filtros = <String, String>{
       if (busca.isNotEmpty) 'busca': busca,
-      if (familia != null) 'familia': familia,
+      'familia': ?familia,
     };
 
     final uri = Uri.parse(

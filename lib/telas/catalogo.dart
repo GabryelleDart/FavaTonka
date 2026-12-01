@@ -1,7 +1,7 @@
 // ignore_for_file: constant_identifier_names
 
 import 'dart:async';
-
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:favatonka/api/servicos.dart';
 import 'package:favatonka/autenticador.dart';
 import 'package:favatonka/componentes/cartao_perfume.dart';
@@ -11,11 +11,12 @@ import 'package:favatonka/modelos/perfume.dart';
 import 'package:favatonka/tema.dart';
 import 'package:favatonka/telas/favoritos.dart';
 import 'package:favatonka/telas/login.dart';
+import 'package:favatonka/usuario.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 /// Quantos perfumes o app pede ao serviço de cada vez (lazy-loading).
-const int TAMANHO_PAGINA = 6;
+const int TAMANHO_PAGINA = 4;
 
 class TelaCatalogo extends StatefulWidget {
   const TelaCatalogo({super.key});
@@ -29,6 +30,7 @@ class _TelaCatalogoState extends State<TelaCatalogo> {
   final ScrollController _rolagem = ScrollController();
   final TextEditingController _controladorBusca = TextEditingController();
   Timer? _esperaDigitacao;
+  StreamSubscription<Usuario>? _escutaLoginWeb;
 
   final List<Perfume> _perfumes = [];
   List<String> _familias = [];
@@ -46,17 +48,44 @@ class _TelaCatalogoState extends State<TelaCatalogo> {
   // chegam atrasadas, são descartadas.
   int _geracao = 0;
 
-  @override
+    @override
   void initState() {
     super.initState();
 
     _rolagem.addListener(_aoRolar);
     _carregarFamilias();
     _carregarMais();
+
+    // Chrome: todo login (botão do Google ou "One Tap") chega por este fluxo.
+    // O catálogo fica aberto o app inteiro, então é ele quem registra o login.
+    if (kIsWeb) {
+      _escutaLoginWeb = Autenticador.loginsWeb.listen(
+        _registrarLogin,
+        onError: (Object e) {
+          // cancelamentos são normais; outros erros a tela de login mostra
+          if (!Autenticador.foiCancelado(e)) debugPrint('Erro no login com Google: $e');
+        },
+      );
+    }
+
+    // Recupera o login do Google de uma execução anterior (ou do F5 no Chrome).
+    Autenticador.recuperarUsuario().then((usuario) {
+      if (usuario != null) _registrarLogin(usuario);
+    }).catchError((Object e) {
+      debugPrint('Sem login anterior para recuperar: $e');
+    });
+  }
+
+  void _registrarLogin(Usuario usuario) {
+    if (!mounted) return;
+    final estado = context.read<GerenciadorEstado>();
+    if (estado.usuario?.email == usuario.email) return; // já está logado
+    estado.login(usuario);
   }
 
   @override
   void dispose() {
+    _escutaLoginWeb?.cancel();
     _esperaDigitacao?.cancel();
     _rolagem.dispose();
     _controladorBusca.dispose();
@@ -67,10 +96,11 @@ class _TelaCatalogoState extends State<TelaCatalogo> {
 
   /// Quando faltam menos de 400 pixels para o fim da lista, pede a próxima página.
   void _aoRolar() {
-    if (_rolagem.hasClients && _rolagem.position.extentAfter < 400) {
-      _carregarMais();
-    }
+  if (_rolagem.hasClients &&
+      _rolagem.position.pixels == _rolagem.position.maxScrollExtent) {
+    _carregarMais();
   }
+}
 
   Future<void> _carregarMais() async {
     if (_carregando || !_temMais || _erro) return;

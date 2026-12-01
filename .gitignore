@@ -119,6 +119,8 @@ app.*.symbols
 # IDEs (Visual Studio Code e IntelliJ/Android Studio)
 .vscode/*
 !.vscode/settings.json
+# launch.json vai no repositório: roda o Chrome na porta 5000 (a cadastrada no Google)
+!.vscode/launch.json
 .idea/
 *.iml
 *.ipr
