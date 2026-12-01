@@ -407,7 +407,7 @@ Para usar sem login, basta não entrar: a tela de login tem o botão "Continuar 
 
 **Fotos dos perfumes:** `recursos/imagens/perfumes/<slug>.jpg`, onde `slug` é o campo do
 `perfumes.json`: `scandal`, `good-girl`, `chanel-no5`, `jadore`, `sabah-al-ward`,
-`lily-absolute` (usado pelo Lily Absolu), `atheeri` (usado pelo Atheri), `eclaire`,
+`lily-absolu`, `atheri`, `eclaire`,
 `india-misteriosa` e `her-confession`. Para usar outra extensão, mude a linha `caminhoFoto`
 em `lib/modelos/perfume.dart`.
 
