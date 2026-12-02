@@ -419,6 +419,7 @@ servicos/                            back-end
     01-esquema.sql                   criação das tabelas
     02-dados.sql                     dados iniciais (antes nos JSON)
   imagens/perfumes/                  uma foto por perfume (<slug>.jpg)
+android/app/debug.keystore           chave de debug compartilhada (assina o app para o login com Google)
 .vscode/launch.json                  atalho do VS Code para rodar no Chrome na porta 5000
 android/ ios/ web/ windows/ linux/ macos/   pastas de cada plataforma (geradas pelo Flutter)
 ```
@@ -694,17 +695,20 @@ detalhes e ler os comentários. Só favoritar e comentar exigem login.
   peça à autora para cadastrar o seu e-mail.
 
 > Os emails luispscarvalho@gmail.com e luiscarvalho@ifba.edu.br estão cadastrados.
-- **No Android, cada computador precisa ter a sua chave cadastrada.** O app é assinado com a chave de debug do
-  computador que compilou, e o Google só aceita chaves cadastradas. Se o login no Android não abrir ou falhar,
-  gere o **SHA-1** da sua chave e envie para a autora:
+- **No Android, não é preciso cadastrar nenhuma chave.** O Google só aceita apps assinados com uma chave
+  cadastrada no Google Cloud. Por isso, o repositório já traz uma **chave de debug compartilhada**
+  (`android/app/debug.keystore`), e o `android/app/build.gradle.kts` assina o app com ela em qualquer
+  computador, tanto no `flutter run` quanto no `flutter run --release`. O SHA-1 dessa chave já está cadastrado.
+  Para conferir o SHA-1 (deve ser `DD:0B:D1:77:F4:D0:3E:FC:48:D6:C3:F2:85:02:62:C1:ED:12:75:FC`):
   ```bash
   # Linux e macOS
-  keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android | grep SHA1
+  keytool -list -v -keystore android/app/debug.keystore -alias androiddebugkey -storepass android -keypass android | grep SHA1
 
   # Windows (PowerShell)
-  keytool -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias androiddebugkey -storepass android -keypass android | Select-String SHA1
+  keytool -list -v -keystore android/app/debug.keystore -alias androiddebugkey -storepass android -keypass android | Select-String SHA1
   ```
-  A chave de debug só existe depois de rodar o app no Android pelo menos uma vez. O `keytool` vem com o JDK.
+  O `keytool` vem com o JDK. A senha `android` é a padrão das chaves de debug do Android: essa chave serve
+  só para testes e **nunca** deve ser usada para publicar o app.
 - O login **não funciona** rodando como app de desktop (`-d windows`, `-d linux`): o pacote do Google só
   atende Android, iOS e web. Use o Chrome ou o Android.
 
@@ -716,7 +720,7 @@ O ID do cliente fica em `lib/autenticador.dart` (`_serverClientId`). No
 | Credencial | Configuração |
 |---|---|
 | Cliente OAuth **"Aplicativo da Web"** | É o ID usado no código. Em **Origens JavaScript autorizadas**, cadastre `http://localhost:5000`. No Android, ele é usado como `serverClientId`. |
-| Cliente OAuth **"Android"** (um por computador) | Nome do pacote `com.example.favatonka` e o **SHA-1** da chave que assina o app. |
+| Cliente OAuth **"Android"** | Nome do pacote `com.example.favatonka` e o **SHA-1** da chave compartilhada `android/app/debug.keystore`. Basta um cliente para todos os computadores. Se um dia o app for assinado com outra chave (uma chave de release própria, por exemplo), será necessário cadastrar também o SHA-1 dela. |
 | **Público-alvo / Tela de consentimento** | Em modo de teste, adicione os e-mails em **Usuários de teste**. Para liberar qualquer conta, clique em **Publicar app** (o app só pede nome e e-mail, sem escopos sensíveis). |
 
 Depois de salvar, o Google pode levar alguns minutos para aplicar as mudanças.
@@ -745,7 +749,9 @@ Depois de salvar, o Google pode levar alguns minutos para aplicar as mudanças.
 |---|---|
 | No Chrome, o botão do Google não aparece ou dá `origin_mismatch` | O app não está na porta 5000, ou a origem não foi cadastrada. Rode com `--web-port 5000` (seção 10.5). |
 | "Acesso bloqueado" ou "Este app não foi verificado" | A conta não está entre os usuários de teste. Veja a seção 10.9. |
-| No Android, o login não abre ou falha logo depois de escolher a conta | O SHA-1 do computador não está cadastrado, ou o emulador não tem conta Google / Google Play. Veja as seções 10.6 e 10.9. |
+| No Android, o login não abre ou falha logo depois de escolher a conta | O emulador não tem conta Google / Google Play, ou o app não foi assinado com a chave compartilhada. Confira se o arquivo `android/app/debug.keystore` existe (ele vem com o repositório; se você baixou o projeto de outro jeito, pegue-o no GitHub) e se o SHA-1 dele é o da seção 10.9. Veja também a seção 10.6. |
+| `Keystore file '...android\app\debug.keystore' not found for signing config 'debug'` | Falta a chave compartilhada. Baixe o arquivo `android/app/debug.keystore` do GitHub e coloque-o nessa pasta (ou clone o projeto de novo com `git clone`). |
+| No Android, o login falha com `GoogleSignInException(code GoogleSignInExceptionCode.unknownError, No credential available: No credentials available, null)` | O serviço de login do Google Play Services, no próprio emulador, demorou demais para responder e foi cancelado (no log do dispositivo aparecem `Remote provider response timed out` e `SERVICE_DEAD`). Não é erro do app. Costuma acontecer logo depois de ligar o emulador ou reinstalar o app. **1)** Espere alguns segundos e toque em "Continuar com o Google" de novo. **2)** Se continuar, faça *Cold Boot Now* no Device Manager do Android Studio e rode `flutter run` de novo. **3)** Se ainda falhar, abra a **Play Store** no emulador e atualize o **Google Play Services**. Confira também se há uma conta Google em *Configurações → Google* (seção 10.6). |
 | No Chrome, o login não volta depois de recarregar a página | O Chrome bloqueou o login de terceiros ou o aviso "One Tap" foi fechado várias vezes (o Google pausa ele por um tempo). Libere em 🔒 → "Login de terceiros" ou teste numa aba anônima. |
 | "Não foi possível entrar com o Google" rodando como app de Windows ou Linux | O login com Google não existe no desktop. Use o Chrome ou o Android. |
 

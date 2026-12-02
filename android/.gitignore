@@ -9,3 +9,5 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+# Exceção: chave de DEBUG compartilhada (mesmo SHA-1 em qualquer máquina, para o login Google).
+!/app/debug.keystore

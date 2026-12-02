@@ -14,6 +14,19 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+        // Chave de debug COMPARTILHADA (fica no repositório): todo mundo assina o app
+    // com o mesmo certificado, então o SHA-1 cadastrado no Google Cloud vale para
+    // qualquer máquina/emulador. É a chave pública de debug do Android (senha
+    // "android"); nunca use esse esquema com uma chave de release.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.example.favatonka"

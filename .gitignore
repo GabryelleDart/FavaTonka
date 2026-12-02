@@ -139,3 +139,7 @@ app.*.symbols
 /firebase.json
 /.firebase/
 /build/web/
+
+# Exceção: chave de DEBUG compartilhada (mesmo SHA-1 em qualquer máquina, para o login Google).
+# Precisa ficar DEPOIS das regras *.keystore acima.
+!android/app/debug.keystore

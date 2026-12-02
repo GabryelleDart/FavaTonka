@@ -11,3 +11,4 @@ web/** linguist-vendored
 *.bat text eol=crlf
 gradlew text eol=lf
 *.jar binary
+*.keystore binary
