@@ -681,7 +681,7 @@ Flutter 3.47.2). Antes de mexer na pasta `android`, siga esta ordem:
 
 
 
-### 10.9 Login com Google
+### 10.8 Login com Google
 
 O app usa o login do Google. Ele **não é obrigatório**: sem entrar, dá para navegar por todo o catálogo, ver os
 detalhes e ler os comentários. Só favoritar e comentar exigem login.
@@ -694,7 +694,8 @@ detalhes e ler os comentários. Só favoritar e comentar exigem login.
   **usuários de teste** conseguem entrar. Se aparecer "Acesso bloqueado" ou "app não verificado",
   peça à autora para cadastrar o seu e-mail.
 
-> Os emails luispscarvalho@gmail.com e luiscarvalho@ifba.edu.br estão cadastrados.
+- Os e-mails **luispscarvalho@gmail.com** e **luiscarvalho@ifba.edu.br** já estão cadastrados como
+  usuários de teste.
 - **No Android, não é preciso cadastrar nenhuma chave.** O Google só aceita apps assinados com uma chave
   cadastrada no Google Cloud. Por isso, o repositório já traz uma **chave de debug compartilhada**
   (`android/app/debug.keystore`), e o `android/app/build.gradle.kts` assina o app com ela em qualquer
@@ -740,7 +741,6 @@ Depois de salvar, o Google pode levar alguns minutos para aplicar as mudanças.
 | O `banco` fica muito tempo em `(health: starting)` | Na primeira vez, o MySQL cria o banco e executa os scripts: pode levar até 1 minuto. Acompanhe com `docker compose logs -f banco` e espere `ready for connections`. |
 | Mudei os scripts SQL, mas nada mudou no app | Os scripts só rodam quando o banco é criado. Rode `docker compose down -v` e `docker compose up -d` (isso apaga comentários e favoritos criados no app). |
 | No emulador, o app não carrega, mas no navegador do computador funciona | O emulador está sem rede. Faça *Cold Boot Now* no Device Manager do Android Studio. Para testar a rede dele: `adb shell ping -c 1 10.0.2.2`. |
-| No celular físico, o app não carrega | Confira o IP em `--dart-define=URL_SERVICOS`, a mesma rede Wi-Fi e o firewall (seção 10.8). |
 | Aparece um frasco desenhado no lugar da foto | A foto não foi encontrada no servidor de arquivos. Confira se o container `arquivos` está `Up` e se existe `servicos/imagens/perfumes/<slug>.jpg`. |
 
 ### Login com Google
