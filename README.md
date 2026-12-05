@@ -216,7 +216,7 @@ Abre ao tocar em um perfume. Os dados completos vêm de `GET /<id>` do serviço 
 - Para sair, use o botão de sair da barra do catálogo ("Você foi desconectado com sucesso"). Depois de sair,
   o app não entra sozinho de novo: o Google pergunta antes.
 
-Para o login funcionar, o projeto do Google Cloud precisa estar configurado. Veja a [seção 10.9](#109-login-com-google).
+Para o login funcionar, o projeto do Google Cloud precisa estar configurado. Veja a [seção 10.8](#108-login-com-google).
 
 ### 5.4 Favoritos (`lib/telas/favoritos.dart`)
 
@@ -748,8 +748,8 @@ Depois de salvar, o Google pode levar alguns minutos para aplicar as mudanças.
 | Mensagem ou sintoma | Causa e solução |
 |---|---|
 | No Chrome, o botão do Google não aparece ou dá `origin_mismatch` | O app não está na porta 5000, ou a origem não foi cadastrada. Rode com `--web-port 5000` (seção 10.5). |
-| "Acesso bloqueado" ou "Este app não foi verificado" | A conta não está entre os usuários de teste. Veja a seção 10.9. |
-| No Android, o login não abre ou falha logo depois de escolher a conta | O emulador não tem conta Google / Google Play, ou o app não foi assinado com a chave compartilhada. Confira se o arquivo `android/app/debug.keystore` existe (ele vem com o repositório; se você baixou o projeto de outro jeito, pegue-o no GitHub) e se o SHA-1 dele é o da seção 10.9. Veja também a seção 10.6. |
+| "Acesso bloqueado" ou "Este app não foi verificado" | A conta não está entre os usuários de teste. Veja a seção 10.8. |
+| No Android, o login não abre ou falha logo depois de escolher a conta | O emulador não tem conta Google / Google Play, ou o app não foi assinado com a chave compartilhada. Confira se o arquivo `android/app/debug.keystore` existe (ele vem com o repositório; se você baixou o projeto de outro jeito, pegue-o no GitHub) e se o SHA-1 dele é o da seção 10.8. Veja também a seção 10.6. |
 | `Keystore file '...android\app\debug.keystore' not found for signing config 'debug'` | Falta a chave compartilhada. Baixe o arquivo `android/app/debug.keystore` do GitHub e coloque-o nessa pasta (ou clone o projeto de novo com `git clone`). |
 | No Android, o login falha com `GoogleSignInException(code GoogleSignInExceptionCode.unknownError, No credential available: No credentials available, null)` | O serviço de login do Google Play Services, no próprio emulador, demorou demais para responder e foi cancelado (no log do dispositivo aparecem `Remote provider response timed out` e `SERVICE_DEAD`). Não é erro do app. Costuma acontecer logo depois de ligar o emulador ou reinstalar o app. **1)** Espere alguns segundos e toque em "Continuar com o Google" de novo. **2)** Se continuar, faça *Cold Boot Now* no Device Manager do Android Studio e rode `flutter run` de novo. **3)** Se ainda falhar, abra a **Play Store** no emulador e atualize o **Google Play Services**. Confira também se há uma conta Google em *Configurações → Google* (seção 10.6). |
 | No Chrome, o login não volta depois de recarregar a página | O Chrome bloqueou o login de terceiros ou o aviso "One Tap" foi fechado várias vezes (o Google pausa ele por um tempo). Libere em 🔒 → "Login de terceiros" ou teste numa aba anônima. |
