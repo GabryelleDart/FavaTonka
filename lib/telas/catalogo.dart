@@ -94,7 +94,7 @@ class _TelaCatalogoState extends State<TelaCatalogo> {
 
   // ---------------------------------------------------------------- lazy-loading
 
-  /// Quando faltam menos de 400 pixels para o fim da lista, pede a próxima página.
+  /// Quando chega ao final, pede a próxima página.
   void _aoRolar() {
   if (_rolagem.hasClients &&
       _rolagem.position.pixels == _rolagem.position.maxScrollExtent) {

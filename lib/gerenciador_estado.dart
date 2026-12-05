@@ -23,7 +23,7 @@ class GerenciadorEstado extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ---------- Login / logoff (login simulado, como na Avaliação I) ----------
+  // ---------- Login / logoff  ----------
 
   Future<void> login(Usuario usuario) async {
     _usuario = usuario;
